@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="决斗图鉴：快速检索游戏王卡片的中文卡名、英文名、效果文本与卡片密码，支持属性、种族、等级、攻击力筛选、禁限卡表、卡组构筑，以及写名与种族/属性/星级/字段条件的调度关系分析。">
+  <meta name="application-name" content="决斗图鉴">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="决斗图鉴">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="决斗图鉴 · 游戏王卡片查询">
+  <meta property="og:description" content="收录 14,401 张游戏王卡片。检索卡名、效果与密码，按属性、种族、等级和攻击力筛选，还能构筑并导出卡组。">
+  <meta property="og:locale" content="zh_CN">
+  <title>决斗图鉴 · 游戏王卡片查询</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#searchInput">跳到搜索</a>
+
+  <div class="scene" aria-hidden="true">
+    <div class="scene-grid"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="scene-rings"><span></span><span></span><span></span></div>
+    <div class="noise"></div>
+  </div>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.7"/><path d="m16 16 4.2 4.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.2" cy="8.2" r="1.15" class="fill"/><circle cx="15.8" cy="8.2" r="1.15" class="fill"/><circle cx="12" cy="12" r="1.15" class="fill"/><circle cx="8.2" cy="15.8" r="1.15" class="fill"/><circle cx="15.8" cy="15.8" r="1.15" class="fill"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.8-4.6-7.8-10.2A4.5 4.5 0 0 1 12 7.1a4.5 4.5 0 0 1 7.8 2.7C19.8 15.4 12 20 12 20Z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H11"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8c.6 5.5 3.7 8.6 9.2 9.2-5.5.6-8.6 3.7-9.2 9.2-.6-5.5-3.7-8.6-9.2-9.2 5.5-.6 8.6-3.7 9.2-9.2Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="18" cy="18" r="2.3"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22Z"/></symbol>
+    <symbol id="i-deck" viewBox="0 0 24 24"><rect x="7.2" y="4" width="11.3" height="15.5" rx="2.1" transform="rotate(6 12.8 11.8)"/><rect x="4.5" y="5.5" width="11.3" height="15.5" rx="2.1"/><path d="M7.6 10h5.1M7.6 13h5.1M7.6 16h3.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M4 20h16"/></symbol>
+  </svg>
+
+  <div class="loading-line" id="loadingLine" aria-hidden="true"><span></span></div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#top" data-go-search aria-label="决斗图鉴首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M24 3.5 43.5 14.7v18.6L24 44.5 4.5 33.3V14.7Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 24S15.5 17 24 17s13.5 7 13.5 7S32.5 31 24 31 10.5 24 10.5 24Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="24" cy="24" r="4.2" fill="currentColor"/><path d="M24 15V8M24 40v-7" stroke="currentColor" stroke-opacity=".45"/></svg>
+      </span>
+      <span class="brand-type">
+        <strong>决斗图鉴</strong>
+        <small>DUEL CODEX</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <button type="button" class="nav-link is-active" data-view-target="search" aria-current="page" aria-label="查卡">
+        <svg aria-hidden="true"><use href="#i-search"/></svg><span>查卡</span>
+      </button>
+      <button type="button" class="nav-link" data-view-target="deck" aria-label="卡组">
+        <svg aria-hidden="true"><use href="#i-deck"/></svg><span>卡组</span><b class="nav-count" id="navDeckCount" hidden>0</b>
+      </button>
+      <button type="button" class="nav-link" data-view-target="banlist" aria-label="禁限卡表">
+        <svg aria-hidden="true"><use href="#i-ban"/></svg><span>禁限卡表</span>
+      </button>
+      <button type="button" class="nav-link" data-view-target="favorites" aria-label="收藏">
+        <svg aria-hidden="true"><use href="#i-heart"/></svg><span>收藏</span><b class="nav-count" id="navFavCount" hidden>0</b>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <span class="data-pill" id="dataPill"><i></i><span>载入卡库</span></span>
+      <button type="button" class="ghost-button random-button" id="randomButton" aria-label="随机查看一张卡片">
+        <svg aria-hidden="true"><use href="#i-dice"/></svg><span>随机一张</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 查卡 -->
+    <section class="view view-search is-active" id="view-search" aria-labelledby="heroTitle">
+      <div class="wrap">
+        <section class="hero" aria-labelledby="heroTitle">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span>YU-GI-OH! CARD ARCHIVE</p>
+            <h1 id="heroTitle">在万千卡片中，<br><em>找到你的王牌。</em></h1>
+            <p class="hero-lede">收录 <strong data-total-inline>14,401</strong> 张游戏王卡片。中文、英文、日文卡名与中文效果文本，一次检索。</p>
+
+            <form class="search-form" id="searchForm" role="search">
+              <svg class="search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <label class="sr-only" for="searchInput">搜索游戏王卡片</label>
+              <input id="searchInput" name="q" type="search" placeholder="搜索卡名、中文效果或卡片密码…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+              <kbd class="search-kbd" aria-hidden="true">/</kbd>
+              <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+              <button class="search-submit" type="submit">检索</button>
+            </form>
+
+            <div class="quick-searches" aria-label="热门搜索">
+              <span>热门</span>
+              <button type="button" data-quick-search="青眼白龙">青眼白龙</button>
+              <button type="button" data-quick-search="黑魔术师">黑魔术师</button>
+              <button type="button" data-quick-search="灰流丽">灰流丽</button>
+              <button type="button" data-quick-search="闪刀姬">闪刀姬</button>
+              <button type="button" data-quick-search="珠泪哀歌族">珠泪哀歌族</button>
+              <button type="button" data-quick-search="天霆号">天霆号</button>
+            </div>
+
+            <div class="hero-metrics" aria-label="卡库统计">
+              <div><strong data-stat-monsters>9,403</strong><span>怪兽</span></div>
+              <i></i>
+              <div><strong data-stat-spells>2,906</strong><span>魔法</span></div>
+              <i></i>
+              <div><strong data-stat-traps>2,092</strong><span>陷阱</span></div>
+            </div>
+          </div>
+
+          <div class="hero-art">
+            <div class="hero-halo" aria-hidden="true"></div>
+            <div class="orbit orbit-one" aria-hidden="true"><span></span></div>
+            <div class="orbit orbit-two" aria-hidden="true"><span></span></div>
+            <div class="hero-card-wrap" id="heroCardWrap">
+              <div class="hero-card" data-tilt>
+                <img id="heroCardImage" src="assets/card-back.svg" alt="" draggable="false">
+                <span class="holo-sheen"></span>
+                <span class="hero-card-edge"></span>
+              </div>
+            </div>
+            <div class="hero-tag hero-tag-top"><span>今日推荐</span><strong id="heroCardName">命运抽卡</strong></div>
+            <div class="hero-tag hero-tag-bottom"><span id="heroCardMeta">正在连接卡库…</span><i></i><span id="heroCardId">—</span></div>
+            <div class="hero-vertical" aria-hidden="true">ARCHIVE · 001</div>
+          </div>
+        </section>
+
+        <section class="archive" id="archive" aria-labelledby="resultsTitle">
+          <div class="archive-heading">
+            <div>
+              <p class="eyebrow"><span></span>THE ARCHIVE</p>
+              <h2 id="resultsTitle">热门卡片</h2>
+              <p class="archive-subtitle" id="resultsSubtitle">从传说王牌到最新收录，随心翻阅整座卡库。</p>
+            </div>
+            <div class="archive-meta">
+              <span class="result-count" id="resultsCount" aria-live="polite">正在载入…</span>
+              <span class="archive-rule"></span>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="kind-tabs" role="tablist" aria-label="卡片种类">
+              <button type="button" class="kind-tab is-active" data-kind="all" role="tab" aria-selected="true">全部</button>
+              <button type="button" class="kind-tab" data-kind="monster" role="tab" aria-selected="false">怪兽</button>
+              <button type="button" class="kind-tab" data-kind="spell" role="tab" aria-selected="false">魔法</button>
+              <button type="button" class="kind-tab" data-kind="trap" role="tab" aria-selected="false">陷阱</button>
+            </div>
+            <div class="toolbar-right">
+              <label class="sort-control">
+                <span class="sr-only">排序方式</span>
+                <select id="sortSelect">
+                  <option value="relevance">推荐排序</option>
+                  <option value="atk">攻击力 高→低</option>
+                  <option value="def">守备力 高→低</option>
+                  <option value="level">等级 高→低</option>
+                  <option value="name">卡名 A→Z</option>
+                </select>
+                <svg aria-hidden="true"><use href="#i-chevron"/></svg>
+              </label>
+              <button type="button" class="filter-button" id="filterButton" aria-haspopup="dialog" aria-expanded="false">
+                <svg aria-hidden="true"><use href="#i-sliders"/></svg>
+                <span>筛选</span>
+                <b id="filterBadge" hidden>0</b>
+              </button>
+            </div>
+          </div>
+
+          <div class="active-filters" id="activeFilters" hidden></div>
+
+          <div class="card-grid" id="resultsGrid" aria-busy="true">
+            <div class="skeleton-card"><div class="skeleton-art shimmer"></div><div class="skeleton-line shimmer"></div><div class="skeleton-line short shimmer"></div></div>
+            <div class="skeleton-card"><div class="skeleton-art shimmer"></div><div class="skeleton-line shimmer"></div><div class="skeleton-line short shimmer"></div></div>
+            <div class="skeleton-card"><div class="skeleton-art shimmer"></div><div class="skeleton-line shimmer"></div><div class="skeleton-line short shimmer"></div></div>
+            <div class="skeleton-card"><div class="skeleton-art shimmer"></div><div class="skeleton-line shimmer"></div><div class="skeleton-line short shimmer"></div></div>
+            <div class="skeleton-card"><div class="skeleton-art shimmer"></div><div class="skeleton-line shimmer"></div><div class="skeleton-line short shimmer"></div></div>
+            <div class="skeleton-card"><div class="skeleton-art shimmer"></div><div class="skeleton-line shimmer"></div><div class="skeleton-line short shimmer"></div></div>
+          </div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-sigil" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><path d="M60 8 108 60 60 112 12 60Z" fill="none" stroke="currentColor"/><path d="M29 60s12-16 31-16 31 16 31 16-12 16-31 16-31-16-31-16Z" fill="none" stroke="currentColor"/><circle cx="60" cy="60" r="8" fill="none" stroke="currentColor"/></svg>
+            </div>
+            <h3>卡库中没有找到这张卡</h3>
+            <p>试试更短的关键词、卡片密码，或清除当前筛选条件。</p>
+            <div class="empty-actions">
+              <button type="button" class="primary-button" data-clear-all>清除全部条件</button>
+              <button type="button" class="text-button" data-quick-search="黑魔术师">搜索「黑魔术师」</button>
+            </div>
+          </div>
+
+          <div class="load-area" id="loadArea" hidden>
+            <button type="button" class="load-more" id="loadMoreButton"><span>继续翻阅</span><small id="loadMoreHint"></small></button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 禁限卡表 -->
+    <section class="view view-banlist" id="view-banlist" aria-labelledby="banlistTitle" hidden>
+      <div class="wrap page-wrap">
+        <header class="page-heading">
+          <p class="eyebrow"><span></span>FORBIDDEN &amp; LIMITED</p>
+          <h1 id="banlistTitle">禁限卡表</h1>
+          <p id="banlistLede">简体中文 OCG 当前适用卡表。禁限状态取自百鸽公开数据，请以官方公告为准。</p>
+          <div class="page-heading-meta">
+            <span class="stamp" id="banlistDate">生效日期 —</span>
+            <a href="https://ygocdb.com/" target="_blank" rel="noopener noreferrer">数据来源 · 百鸽 <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+          </div>
+        </header>
+
+        <div class="banlist-panel">
+          <div class="banlist-topbar">
+            <div class="ban-tabs" role="tablist" aria-label="禁限分类">
+              <button type="button" class="ban-tab is-active" data-ban-group="forbidden" role="tab" aria-selected="true"><i class="ban-dot forbidden"></i>禁止 <b id="banCountForbidden">—</b></button>
+              <button type="button" class="ban-tab" data-ban-group="limited" role="tab" aria-selected="false"><i class="ban-dot limited"></i>限制 <b id="banCountLimited">—</b></button>
+              <button type="button" class="ban-tab" data-ban-group="semi" role="tab" aria-selected="false"><i class="ban-dot semi"></i>准限制 <b id="banCountSemi">—</b></button>
+            </div>
+            <label class="inline-search">
+              <svg aria-hidden="true"><use href="#i-search"/></svg>
+              <span class="sr-only">在禁限卡表中搜索</span>
+              <input type="search" id="banSearchInput" placeholder="在卡表中搜索…" autocomplete="off">
+            </label>
+          </div>
+          <div class="banlist-content">
+            <div class="banlist-intro" id="banlistIntro"></div>
+            <div class="ban-grid" id="banGrid" role="list"></div>
+            <div class="ban-empty" id="banEmpty" hidden>没有匹配的卡片。</div>
+          </div>
+        </div>
+        <p class="fine-print">禁限卡表会随官方公告更新。本页面不构成对战规则建议。最后同步：<span id="banlistSync">—</span></p>
+      </div>
+    </section>
+
+    <!-- 卡组 -->
+    <section class="view view-deck" id="view-deck" aria-labelledby="deckTitle" hidden>
+      <div class="wrap page-wrap deck-page">
+        <header class="page-heading deck-heading">
+          <div>
+            <p class="eyebrow"><span></span>DECK CONSTRUCTION</p>
+            <h1 id="deckTitle">卡组构筑</h1>
+            <p>把卡片整理成主卡组、额外卡组与副卡组。所有内容只保存在当前浏览器，不会上传。</p>
+          </div>
+          <div class="deck-head-actions">
+            <button type="button" class="ghost-button" id="deckCopy" disabled>
+              <svg aria-hidden="true"><use href="#i-copy"/></svg><span>复制清单</span>
+            </button>
+            <button type="button" class="ghost-button" id="deckExport" disabled>
+              <svg aria-hidden="true"><use href="#i-download"/></svg><span>导出 YDK</span>
+            </button>
+            <button type="button" class="text-button danger-text deck-clear" id="deckClear" disabled>清空卡组</button>
+          </div>
+        </header>
+
+        <section class="deck-summary" aria-label="卡组概览">
+          <div class="deck-summary-top">
+            <div class="deck-name-wrap">
+              <label class="eyebrow" for="deckName"><span></span>DECK NAME</label>
+              <input id="deckName" class="deck-name-input" type="text" value="我的卡组" maxlength="40" autocomplete="off" aria-label="卡组名称">
+            </div>
+            <div class="deck-summary-status">
+              <span class="deck-legality is-empty" id="deckLegality" aria-live="polite"><i></i><span>空卡组</span></span>
+              <span class="deck-total" id="deckTotal">0 张</span>
+            </div>
+          </div>
+
+          <div class="deck-counts">
+            <div class="deck-count-card" data-zone-summary="main">
+              <div class="deck-count-head"><span>主卡组</span><small>MAIN DECK</small></div>
+              <div class="deck-count-number"><strong id="deckMainCount">0</strong><span>/ 40–60</span></div>
+              <div class="deck-progress" aria-hidden="true"><i id="deckMainProgress"></i><b class="deck-progress-target"></b></div>
+            </div>
+            <div class="deck-count-card" data-zone-summary="extra">
+              <div class="deck-count-head"><span>额外卡组</span><small>EXTRA DECK</small></div>
+              <div class="deck-count-number"><strong id="deckExtraCount">0</strong><span>/ 0–15</span></div>
+              <div class="deck-progress" aria-hidden="true"><i id="deckExtraProgress"></i></div>
+            </div>
+            <div class="deck-count-card" data-zone-summary="side">
+              <div class="deck-count-head"><span>副卡组</span><small>SIDE DECK</small></div>
+              <div class="deck-count-number"><strong id="deckSideCount">0</strong><span>/ 0–15</span></div>
+              <div class="deck-progress" aria-hidden="true"><i id="deckSideProgress"></i></div>
+            </div>
+          </div>
+
+          <div class="deck-summary-foot">
+            <p class="deck-breakdown" id="deckBreakdown">主卡组 · 怪兽 0 / 魔法 0 / 陷阱 0</p>
+            <label class="deck-rule-toggle">
+              <input type="checkbox" id="deckEnforceBan" checked>
+              <span class="toggle-track" aria-hidden="true"><i></i></span>
+              <span>简中 OCG 禁限校验</span>
+            </label>
+          </div>
+        </section>
+
+        <div class="deck-board" id="deckBoard" tabindex="-1">
+          <section class="deck-zone" data-deck-zone="main" aria-labelledby="deckMainTitle">
+            <header class="deck-zone-head">
+              <div class="deck-zone-title">
+                <span class="zone-mark" aria-hidden="true"></span>
+                <div><h2 id="deckMainTitle">主卡组</h2><small>MAIN DECK</small></div>
+              </div>
+              <span class="deck-zone-count"><strong data-zone-count="main">0</strong><span>/ 60</span></span>
+            </header>
+            <div class="deck-list" id="deckMainList" data-deck-list="main"></div>
+          </section>
+
+          <section class="deck-zone extra-zone" data-deck-zone="extra" aria-labelledby="deckExtraTitle">
+            <header class="deck-zone-head">
+              <div class="deck-zone-title">
+                <span class="zone-mark" aria-hidden="true"></span>
+                <div><h2 id="deckExtraTitle">额外卡组</h2><small>EXTRA DECK</small></div>
+              </div>
+              <span class="deck-zone-count"><strong data-zone-count="extra">0</strong><span>/ 15</span></span>
+            </header>
+            <div class="deck-list" id="deckExtraList" data-deck-list="extra"></div>
+          </section>
+
+          <section class="deck-zone side-zone" data-deck-zone="side" aria-labelledby="deckSideTitle">
+            <header class="deck-zone-head">
+              <div class="deck-zone-title">
+                <span class="zone-mark" aria-hidden="true"></span>
+                <div><h2 id="deckSideTitle">副卡组</h2><small>SIDE DECK</small></div>
+              </div>
+              <span class="deck-zone-count"><strong data-zone-count="side">0</strong><span>/ 15</span></span>
+            </header>
+            <div class="deck-list" id="deckSideList" data-deck-list="side"></div>
+          </section>
+        </div>
+
+        <p class="deck-note">主卡组需 40–60 张，额外卡组与副卡组各最多 15 张；同名卡在全部区域合计最多 3 张。禁限状态取自当前简中 OCG 卡表，可在上方关闭校验。</p>
+      </div>
+    </section>
+
+    <!-- 收藏 -->
+    <section class="view view-favorites" id="view-favorites" aria-labelledby="favoritesTitle" hidden>
+      <div class="wrap page-wrap">
+        <header class="page-heading">
+          <p class="eyebrow"><span></span>MY COLLECTION</p>
+          <h1 id="favoritesTitle">我的收藏</h1>
+          <p>把想进一步研究的卡片留在身边。收藏保存在当前浏览器中，不会上传。</p>
+          <div class="page-heading-meta">
+            <span class="stamp" id="favoritesCount">0 张卡片</span>
+            <button type="button" class="text-button danger-text" id="clearFavorites" hidden>清空收藏</button>
+          </div>
+        </header>
+
+        <div class="card-grid favorites-grid" id="favoritesGrid"></div>
+        <div class="empty-state favorites-empty" id="favoritesEmpty" hidden>
+          <div class="empty-sigil" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><path d="M60 94S22 70 22 43a19 19 0 0 1 38-6 19 19 0 0 1 38 6c0 27-38 51-38 51Z" fill="none" stroke="currentColor"/></svg>
+          </div>
+          <h3>还没有收藏任何卡片</h3>
+          <p>在卡片详情中点击「收藏」，就能把王牌们收进这里。</p>
+          <div class="empty-actions"><button type="button" class="primary-button" data-go-search>去查卡</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M24 3.5 43.5 14.7v18.6L24 44.5 4.5 33.3V14.7Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 24S15.5 17 24 17s13.5 7 13.5 7S32.5 31 24 31 10.5 24 10.5 24Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="24" cy="24" r="4.2" fill="currentColor"/></svg>
+        </span>
+        <div><strong>决斗图鉴</strong><p>一个安静、快速的游戏王卡片查询工具。</p></div>
+      </div>
+      <div class="footer-links">
+        <a href="https://ygocdb.com/" target="_blank" rel="noopener noreferrer">卡片数据 · 百鸽</a>
+        <a href="https://www.yugioh-card.com/" target="_blank" rel="noopener noreferrer">Yu-Gi-Oh! 官方网站</a>
+      </div>
+      <div class="footer-legal">
+        <p>卡片数据与卡图版权归 Konami / 百鸽及相关权利人所有。本站为非官方、非商业的学习项目。</p>
+        <p>数据更新 <span id="footerDate">—</span> · 简体中文</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 筛选抽屉 -->
+  <div class="overlay" id="filterOverlay" hidden></div>
+  <aside class="filter-drawer" id="filterDrawer" role="dialog" aria-modal="true" aria-labelledby="filterTitle" hidden>
+    <header class="drawer-header">
+      <div><p class="eyebrow"><span></span>REFINE</p><h2 id="filterTitle">筛选卡片</h2></div>
+      <button type="button" class="icon-button" id="filterClose" aria-label="关闭筛选"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="drawer-body">
+      <section class="filter-section">
+        <div class="filter-section-head"><h3>属性</h3><button type="button" class="mini-clear" data-clear-group="attr" hidden>清除</button></div>
+        <div class="chip-row" id="attrChips"></div>
+      </section>
+      <section class="filter-section">
+        <div class="filter-section-head"><h3>种族</h3><button type="button" class="mini-clear" data-clear-group="race" hidden>清除</button></div>
+        <div class="chip-row races" id="raceChips"></div>
+      </section>
+      <section class="filter-section">
+        <div class="filter-section-head"><h3>卡片类型</h3><button type="button" class="mini-clear" data-clear-group="tag" hidden>清除</button></div>
+        <div class="chip-row" id="tagChips"></div>
+      </section>
+      <section class="filter-section">
+        <h3>等级 / 阶级 / 连接</h3>
+        <div class="range-row">
+          <label><span>最低</span><select id="levelMin"><option value="">不限</option></select></label>
+          <i>—</i>
+          <label><span>最高</span><select id="levelMax"><option value="">不限</option></select></label>
+        </div>
+      </section>
+      <section class="filter-section">
+        <h3>攻击力</h3>
+        <div class="range-row number-range">
+          <label><span>最低</span><input id="atkMin" type="number" inputmode="numeric" min="0" max="5000" step="100" placeholder="0"></label>
+          <i>—</i>
+          <label><span>最高</span><input id="atkMax" type="number" inputmode="numeric" min="0" max="5000" step="100" placeholder="5000"></label>
+        </div>
+      </section>
+    </div>
+    <footer class="drawer-footer">
+      <button type="button" class="text-button" id="filterReset">重置</button>
+      <button type="button" class="primary-button" id="filterApply">查看 <span id="filterPreviewCount">—</span> 张卡片</button>
+    </footer>
+  </aside>
+
+  <!-- 卡片详情 -->
+  <div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="detailName" hidden>
+    <div class="modal-backdrop" data-close-detail></div>
+    <article class="detail-panel">
+      <button type="button" class="icon-button detail-close" id="detailClose" aria-label="关闭卡片详情"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+
+      <div class="detail-visual">
+        <div class="detail-stage">
+          <div class="detail-orbit"></div>
+          <div class="detail-card" id="detailCard">
+            <img id="detailImage" src="assets/card-back.svg" alt="" draggable="false">
+            <span class="holo-sheen"></span>
+          </div>
+          <span class="stage-label">CARD ART · 卡图</span>
+        </div>
+        <div class="detail-actions">
+          <button type="button" class="round-action" id="detailFavorite" aria-pressed="false"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>收藏</span></button>
+          <button type="button" class="round-action" id="detailCopy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>密码</span></button>
+          <button type="button" class="round-action" id="detailShare"><svg aria-hidden="true"><use href="#i-share"/></svg><span>分享</span></button>
+          <a class="round-action" id="detailExternal" href="https://ygocdb.com/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-external"/></svg><span>百鸽</span></a>
+        </div>
+      </div>
+
+      <div class="detail-content">
+        <div class="detail-topline">
+          <p class="eyebrow"><span></span>CARD PROFILE <b id="detailPassword">#—</b></p>
+          <span class="ban-badge" id="detailBan" hidden></span>
+        </div>
+        <h2 class="detail-name" id="detailName">—</h2>
+        <p class="detail-subnames" id="detailSubnames"></p>
+        <div class="detail-badges" id="detailBadges"></div>
+
+        <div class="detail-deck-strip" id="detailDeckStrip">
+          <div class="detail-deck-info">
+            <span class="eyebrow"><span></span>DECK</span>
+            <strong id="detailDeckCount">尚未加入卡组</strong>
+          </div>
+          <div class="detail-deck-actions">
+            <button type="button" class="primary-button compact" id="detailDeckAdd">
+              <svg aria-hidden="true"><use href="#i-plus"/></svg><span id="detailDeckAddLabel">加入卡组</span>
+            </button>
+            <button type="button" class="text-button deck-side-add" id="detailDeckSide">加入副卡组</button>
+          </div>
+        </div>
+
+        <div class="detail-stats" id="detailStats"></div>
+
+        <section class="effect-block" id="detailEffectBlock">
+          <header><span>卡片效果</span><i></i><small>CARD TEXT</small></header>
+          <div class="effect-text" id="detailEffect"></div>
+        </section>
+        <section class="effect-block pendulum-block" id="detailPendBlock" hidden>
+          <header><span>灵摆效果</span><i></i><small>PENDULUM</small></header>
+          <div class="effect-text" id="detailPend"></div>
+        </section>
+
+        <section class="support-block" id="detailSupportBlock" aria-labelledby="detailSupportTitle">
+          <header class="support-head">
+            <div>
+              <p class="eyebrow"><span></span>ACCESS NETWORK</p>
+              <h3 id="detailSupportTitle">如何调度这张卡</h3>
+            </div>
+            <span class="support-total" id="detailSupportTotal">—</span>
+          </header>
+          <div class="support-body" id="detailSupportBody"></div>
+          <p class="support-footnote">加入手牌 / 特殊召唤 / 放置 / 盖放 / 送去墓地；同时匹配直接写名的卡片，以及按种族、星级、属性、怪兽类型和「」字段识别的泛用卡。带「匹配条件」标签的是泛用条件匹配。同一张卡可能同时出现在多个分类，结果由文本规则推断，仅供参考，请以卡片原文与官方裁定为准。</p>
+        </section>
+
+        <section class="detail-facts">
+          <h3>卡片资料 <small>CARD DATA</small></h3>
+          <dl id="detailFacts"></dl>
+        </section>
+
+        <p class="detail-footnote">卡名、效果文本与卡图来自百鸽公开数据。规则裁定请以 Konami 官方数据库为准。</p>
+      </div>
+
+      <div class="detail-nav">
+        <button type="button" class="icon-button" id="prevCard" aria-label="上一张卡片"><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+        <span id="detailPosition">— / —</span>
+        <button type="button" class="icon-button" id="nextCard" aria-label="下一张卡片"><svg aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      </div>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

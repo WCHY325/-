@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 613" width="420" height="613" role="img" aria-labelledby="title desc">
+  <title id="title">决斗图鉴卡背</title>
+  <desc id="desc">深蓝色与金色的游戏王卡片风格卡背</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1224"/>
+      <stop offset=".48" stop-color="#111a2f"/>
+      <stop offset="1" stop-color="#070b14"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8f6a2e"/>
+      <stop offset=".25" stop-color="#e8ca82"/>
+      <stop offset=".5" stop-color="#f8e9b8"/>
+      <stop offset=".75" stop-color="#c79e50"/>
+      <stop offset="1" stop-color="#80602b"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#d9b96c" stop-opacity=".28"/>
+      <stop offset=".55" stop-color="#8b6b36" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="iris" cx="42%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#fff5cf"/>
+      <stop offset=".32" stop-color="#e8ca82"/>
+      <stop offset=".72" stop-color="#a97c2f"/>
+      <stop offset="1" stop-color="#513714"/>
+    </radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#d9b96c" stroke-opacity=".045"/>
+    </pattern>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="420" height="613" rx="20" fill="url(#bg)"/>
+  <rect width="420" height="613" rx="20" fill="url(#grid)"/>
+  <rect x="10.5" y="10.5" width="399" height="592" rx="13" fill="none" stroke="url(#gold)" stroke-width="1.6"/>
+  <rect x="18.5" y="18.5" width="383" height="576" rx="8" fill="none" stroke="#d9b96c" stroke-opacity=".22"/>
+  <path d="M28 54V30a4 4 0 0 1 4-4h30M358 26h30a4 4 0 0 1 4 4v24M392 559v24a4 4 0 0 1-4 4h-30M62 587H32a4 4 0 0 1-4-4v-24" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <g opacity=".6" stroke="#d9b96c">
+    <path d="M210 48v28M196 62h28" stroke-width="1"/>
+    <circle cx="210" cy="62" r="3.5" fill="#d9b96c" stroke="none"/>
+    <path d="M210 528v26M197 541h26" stroke-width="1" opacity=".7"/>
+  </g>
+
+  <circle cx="210" cy="277" r="150" fill="url(#halo)"/>
+  <g transform="translate(210 277)">
+    <circle r="126" fill="none" stroke="#d9b96c" stroke-opacity=".18"/>
+    <circle r="112" fill="none" stroke="#d9b96c" stroke-opacity=".28" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <path d="M0-104 104 0 0 104-104 0Z" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".85"/>
+    <path d="M0-88 88 0 0 88-88 0Z" fill="none" stroke="#d9b96c" stroke-opacity=".22"/>
+    <path d="M-83 0Q-47-48 0-48T83 0Q47 48 0 48T-83 0Z" fill="#060a12" stroke="url(#gold)" stroke-width="2.2" filter="url(#softGlow)"/>
+    <path d="M-57 0Q-31-29 0-29T57 0Q31 29 0 29T-57 0Z" fill="none" stroke="#d9b96c" stroke-opacity=".5"/>
+    <circle r="26" fill="url(#iris)"/>
+    <circle r="26" fill="none" stroke="#f8e9b8" stroke-width="1.2"/>
+    <path d="M0-18 10 0 0 18-10 0Z" fill="#0c1220"/>
+    <circle cx="-8" cy="-8" r="4" fill="#fff8df" opacity=".9"/>
+    <path d="M-126 0h-22M148 0h-22" stroke="#d9b96c" stroke-opacity=".45"/>
+    <path d="M-104-104l-24-24M104-104l24-24M-104 104l-24 24M104 104l24 24" stroke="#d9b96c" stroke-opacity=".28"/>
+  </g>
+
+  <text x="210" y="444" fill="#e8ca82" font-family="Georgia, 'Times New Roman', serif" font-size="12" letter-spacing="7" text-anchor="middle" opacity=".75">THE CARD CODEX</text>
+  <path d="M144 466h132" stroke="#d9b96c" stroke-opacity=".35"/>
+  <text x="210" y="484" fill="#f1dfaa" font-family="'Noto Serif SC','Songti SC',serif" font-size="19" letter-spacing="8" text-anchor="middle">决斗图鉴</text>
+  <text x="210" y="508" fill="#d9b96c" font-family="Georgia, serif" font-size="9" letter-spacing="5" text-anchor="middle" opacity=".62">DUEL · CODEX</text>
+
+  <g fill="#d9b96c" opacity=".5">
+    <circle cx="42" cy="306" r="1.5"/>
+    <circle cx="378" cy="306" r="1.5"/>
+    <circle cx="73" cy="476" r="1"/>
+    <circle cx="347" cy="118" r="1"/>
+  </g>
+</svg>
